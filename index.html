@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertical Slider Mixer</title>
+
+<style>
+html, body {
+  margin:0;
+  padding:0;
+  height:100%;
+  width:100%;
+  background:#111;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family: Arial, sans-serif;
+  touch-action: manipulation;
+}
+
+.slider-container {
+  display:flex;
+  height:100%;
+  width:90%;
+  justify-content: space-around;
+  align-items: flex-start;
+}
+
+.track {
+  display:flex;
+  flex-direction: column;
+  align-items: center;
+  height:100%;
+  color:#fff;
+}
+
+.track span {
+  margin: 10px 0;
+}
+
+input[type="range"] {
+  writing-mode: bt-lr;
+  -webkit-appearance: slider-vertical;
+  width: 40px;
+  height: calc(100% - 140px);
+  background: #333;
+  transition: opacity 0.2s;
+}
+
+button {
+  margin-top: 8px;
+  padding:6px 12px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+  color:#fff;
+}
+
+button.on { background:#2ecc71; }
+button.off { background:#e74c3c; }
+
+input[type="file"] {
+  margin-top: 6px;
+  width: 80px;
+  color:#aaa;
+  font-size:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="slider-container">
+
+  <div class="track">
+    <span>1</span>
+    <input type="range" min="0" max="1" step="0.01" value="0.8">
+    <button class="on">ON</button>
+    <input type="file" accept="audio/*">
+    <audio loop></audio>
+  </div>
+
+  <div class="track">
+    <span>2</span>
+    <input type="range" min="0" max="1" step="0.01" value="0.8">
+    <button class="on">ON</button>
+    <input type="file" accept="audio/*">
+    <audio loop></audio>
+  </div>
+
+  <div class="track">
+    <span>3</span>
+    <input type="range" min="0" max="1" step="0.01" value="0.8">
+    <button class="on">ON</button>
+    <input type="file" accept="audio/*">
+    <audio loop></audio>
+  </div>
+
+  <div class="track">
+    <span>4</span>
+    <input type="range" min="0" max="1" step="0.01" value="0.8">
+    <button class="on">ON</button>
+    <input type="file" accept="audio/*">
+    <audio loop></audio>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.track').forEach(track => {
+  const slider = track.querySelector('input[type="range"]');
+  const button = track.querySelector('button');
+  const fileInput = track.querySelector('input[type="file"]');
+  const audio = track.querySelector('audio');
+
+  let lastVolume = slider.value;
+  audio.volume = slider.value;
+
+  // fájl betöltés telefonról / eszközről
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    audio.src = URL.createObjectURL(file);
+    audio.play();
+  });
+
+  // slider = hangerő
+  slider.addEventListener('input', () => {
+    lastVolume = slider.value;
+    if (!audio.muted) audio.volume = slider.value;
+  });
+
+  // ON / OFF
+  button.addEventListener('click', () => {
+    if (audio.muted) {
+      audio.muted = false;
+      slider.value = lastVolume;
+      audio.volume = lastVolume;
+      slider.style.opacity = 1;
+      button.textContent = "ON";
+      button.className = "on";
+    } else {
+      audio.muted = true;
+      lastVolume = slider.value;
+      slider.value = 0;
+      audio.volume = 0;
+      slider.style.opacity = 0.3;
+      button.textContent = "OFF";
+      button.className = "off";
+    }
+  });
+
+});
+</script>
+
+</body>
+</html>
